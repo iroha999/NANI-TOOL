@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "gen:installer-art": "node scripts/gen-installer-art.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.400.0",
@@ -76,7 +77,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "NANI TOOL Setup ${version}.exe"
+      "artifactName": "NANI TOOL Setup ${version}.exe",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp"
     },
     "mac": {
       "target": "dmg",

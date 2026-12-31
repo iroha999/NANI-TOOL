@@ -40,8 +40,10 @@ backend/build/
 # ただしプロキシのビルド定義はビルド再現性のため追跡する
 !backend/proxy_server.spec
 
-# アイコン作成時の中間ファイルなど
-build/
+# インストーラ用アート(build/)はソースなので .bmp のみ追跡し、
+# 確認用プレビュー PNG などの中間ファイルは無視する
+build/*
+!build/*.bmp
 uploads/
 
 # ローカル動作検証用の一時ファイル
