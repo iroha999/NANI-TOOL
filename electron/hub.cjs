@@ -181,14 +181,6 @@ async function handleRest(req, res, pathname) {
     sendResponse(res, 200, { ok: true });
     return;
   }
-  // GET /internal/debug/intercepts
-  if (pathname === '/internal/debug/intercepts' && req.method === 'GET') {
-    sendResponse(res, 200, {
-      intercepts: Array.from(intercepts.values()),
-      decisions: Object.fromEntries(decisions),
-    });
-    return;
-  }
   // POST /api/repeater/execute
   if (pathname === '/api/repeater/execute' && req.method === 'POST') {
     const body = await readJsonBody(req);
