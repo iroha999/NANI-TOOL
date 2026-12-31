@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar to match dark UI theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #374151; /* neutral-700 */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6b7280; /* neutral-500 */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af; /* neutral-400 */
+}
+
+::-webkit-scrollbar-corner {
+  background: #374151;
+}
+
+/* Custom select option styles for dark theme */
+select option {
+  background-color: #171717; /* neutral-900 */
+  color: #d1d5db; /* neutral-300 */
+}

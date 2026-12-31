@@ -1,0 +1,49 @@
+name: CI
+
+# PR と develop/main への push で、アプリコードの回帰を検知する。
+# 速度と安定性を優先し、Node のチェック(型/Lint/テスト/ビルド)のみを実行する。
+# electron バイナリのダウンロードや PyInstaller / electron-builder による
+# パッケージングは重く・プラットフォーム依存のため CI には載せない
+# (配布ビルドは Docs/RELEASE_DOCS.md の手順でローカル検証する)。
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+# 同一ブランチの古い実行はキャンセルする
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: typecheck / lint / test / build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # README の前提(Node 20+)に合わせる
+          cache: 'npm'
+
+      # check 専用のため install スクリプトは実行しない。
+      # electron バイナリの取得や electron-winstaller(Windows 専用)の
+      # postinstall を回避でき、ubuntu でも安定して速い。
+      # 型/Lint/テスト/ビルドはいずれも postinstall 成果物に依存しない。
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build (frontend)
+        run: npm run build

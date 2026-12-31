@@ -1,0 +1,48 @@
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env
+
+**/__pycache__/**
+
+*.pak
+
+# Electronのビルド成果物（インストーラーなど）
+release/
+
+# Python 仮想環境（開発モードの backend 用）
+backend/.venv/
+.venv/
+
+# Python(PyInstaller)のビルド成果物
+backend/dist/
+backend/build/
+*.spec
+# ただしプロキシのビルド定義はビルド再現性のため追跡する
+!backend/proxy_server.spec
+
+# アイコン作成時の中間ファイルなど
+build/
+uploads/
+
+# ローカル動作検証用の一時ファイル
+.devtest/
