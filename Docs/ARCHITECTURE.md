@@ -36,19 +36,19 @@ flowchart TB
     %% --- 制御・IPC ---
     UI <-->|IPC| Preload
     Preload <-->|ipcMain handle| MainCore
-    MainCore -->|spawn / watchdog| Proxy
+    MainCore -->|"spawn / watchdog"| Proxy
 
     %% --- キャプチャ経路 ---
-    WebView -->|HTTP/HTTPS<br/>proxyRules 127.0.0.1:18080| Addon
+    WebView -->|"HTTP/HTTPS<br/>proxyRules 127.0.0.1:18080"| Addon
     Addon -->|forward 後に送信| Target
     Target -.->|response| Addon
 
     %% --- ハブ中継 ---
-    Addon <-->|WS /ws/proxy<br/>REQUEST_CAPTURED / RESPONSE_RECEIVED<br/>CMD_RESUME / CMD_DROP| Hub
-    UI <-->|WS /ws/ui  (イベント受信)<br/>REST fetch (forward/drop/patch, mode)| Hub
+    Addon <-->|"WS /ws/proxy<br/>REQUEST_CAPTURED / RESPONSE_RECEIVED<br/>CMD_RESUME / CMD_DROP"| Hub
+    UI <-->|"WS /ws/ui (イベント受信)<br/>REST fetch (forward/drop/patch, mode)"| Hub
 
     %% --- 外向き (Repeater / Crawler) ---
-    Hub -->|outbound http/https| Target
+    Hub -->|"outbound http/https"| Target
 
     classDef main fill:#0b3d91,stroke:#082a66,color:#fff;
     classDef rend fill:#114b8a,stroke:#0b355f,color:#fff;
