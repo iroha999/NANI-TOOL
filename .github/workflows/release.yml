@@ -1,0 +1,85 @@
+name: Release (Windows installer)
+
+# Windows インストーラ(.exe)をビルドして配布する。
+#  - タグ push (v*) : ビルドして GitHub Release を作成し .exe を添付
+#  - 手動実行       : ビルドして Actions の Artifact にアップロード(動作確認用)
+#
+# CI(ci.yml)は型/Lint/テスト/フロントビルドのみを ubuntu で高速に回す。
+# パッケージング(PyInstaller + electron-builder)は重く OS 依存のため、
+# こちらのワークフローに分離している。
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:   # Actions 画面から手動実行してインストーラ画面を確認できる
+
+permissions:
+  contents: write      # Release 作成に必要
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'   # mitmproxy 10.4.2 の wheel 都合(README 準拠)
+
+      # electron / electron-builder の postinstall が必要なため scripts は実行する
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Build backend (proxy_server.exe)
+        working-directory: backend
+        run: pyinstaller --clean --noconfirm --distpath dist --workpath build proxy_server.spec
+
+      - name: Package Windows installer (electron-builder)
+        run: npx electron-builder --win nsis --publish never
+
+      - name: List build output
+        run: ls -la release
+
+      # 手動実行時: インストーラを Artifact としてアップロード
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NANI-TOOL-Setup-windows
+          path: release/*.exe
+          if-no-files-found: error
+
+      # タグ push 時: Release を作成して .exe を添付
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          files=(release/*.exe)
+          pre=""
+          # 1.0.0-beta.1 のようにハイフンを含むタグはプレリリース扱い
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then pre="--prerelease"; fi
+          gh release create "${GITHUB_REF_NAME}" "${files[@]}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            ${pre}

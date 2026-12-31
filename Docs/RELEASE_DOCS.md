@@ -5,6 +5,23 @@
 
 -----
 
+## 0\. 自動ビルド（GitHub Actions）
+
+手動ビルドの代わりに、GitHub Actions でインストーラを生成できます（[.github/workflows/release.yml](../.github/workflows/release.yml)）。
+
+- **タグ push（`v*`）**: `windows-latest` でバックエンド（PyInstaller）→ フロント → `electron-builder --win nsis` を実行し、**GitHub Release を自動作成**して `NANI TOOL Setup <バージョン>.exe` を添付します（ハイフンを含むタグはプレリリース扱い）。
+
+  ```bash
+  git tag v2.1.1
+  git push origin main --tags
+  ```
+
+- **手動実行（workflow_dispatch）**: GitHub の **Actions → Release (Windows installer) → Run workflow** から実行すると、インストーラを **Artifact** としてアップロードします（Release は作らず、画面確認用に使えます）。
+
+> 署名は行っていないため、配布時は SmartScreen 警告が出ます（下記 5 章の注意参照）。以降の手動手順はローカルで細かく確認したい場合や mac/Linux 版が必要な場合に使用してください。
+
+-----
+
 ## 1\. 事前確認
 
 作業を始める前に、以下の環境が整っているか確認してください。
